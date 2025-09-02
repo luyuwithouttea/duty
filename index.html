@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>员工值班排班系统</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>员工值班排班系统</h1>
+            <nav>
+                <button class="nav-btn active" data-tab="dashboard">首页</button>
+                <button class="nav-btn" data-tab="roles">角色管理</button>
+                <button class="nav-btn" data-tab="employees">员工管理</button>
+                <button class="nav-btn" data-tab="constraints">约束设置</button>
+                <button class="nav-btn" data-tab="schedule">生成排班</button>
+            </nav>
+        </header>
+
+        <!-- 首页 - 排班结果展示 -->
+        <div id="dashboard" class="tab-content active">
+            <div class="stats-cards">
+                <div class="card blue">
+                    <div class="card-number" id="total-roles">2</div>
+                    <div class="card-label">角色总数</div>
+                </div>
+                <div class="card green">
+                    <div class="card-number" id="total-employees">14</div>
+                    <div class="card-label">员工总数</div>
+                </div>
+                <div class="card yellow">
+                    <div class="card-number" id="total-constraints">1</div>
+                    <div class="card-label">当前警告</div>
+                </div>
+                <div class="card cyan">
+                    <div class="card-number" id="total-schedules">0</div>
+                    <div class="card-label">活跃排班</div>
+                </div>
+            </div>
+            
+            <div class="quick-actions">
+                <h3>快速操作</h3>
+                <div class="action-buttons">
+                    <button class="action-btn green" onclick="switchTab('roles')">添加角色</button>
+                    <button class="action-btn blue" onclick="switchTab('employees')">添加员工</button>
+                    <button class="action-btn yellow" onclick="switchTab('constraints')">设置约束</button>
+                    <button class="action-btn cyan" onclick="switchTab('schedule')">生成排班</button>
+                </div>
+            </div>
+
+            <div class="schedule-display">
+                <h3>当前排班表</h3>
+                <div id="current-schedule">
+                    <p>暂无排班数据，请先添加员工和角色，然后生成排班表。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 员工管理 -->
+        <div id="employees" class="tab-content">
+            <h2>员工管理</h2>
+            <div class="form-section">
+                <h3>添加员工</h3>
+                <div class="form-group">
+                    <label>选择角色：</label>
+                    <select id="employee-role">
+                        <option value="">请选择角色</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>员工姓名（支持逗号、空格分隔）：</label>
+                    <input type="text" id="employee-names" placeholder="张三,李四 王五，赵六">
+                </div>
+                <button onclick="addEmployees()">批量添加员工</button>
+            </div>
+            
+            <div class="employee-list">
+                <h3>员工列表</h3>
+                <div id="employees-list"></div>
+            </div>
+        </div>
+
+        <!-- 角色管理 -->
+        <div id="roles" class="tab-content">
+            <h2>角色管理</h2>
+            <div class="form-section">
+                <h3>添加角色</h3>
+                <div class="form-group">
+                    <label>角色名称：</label>
+                    <input type="text" id="role-name" placeholder="例如：技术支持">
+                </div>
+                <div class="form-group">
+                    <label>每日值班人数：</label>
+                    <input type="number" id="role-daily-count" min="1" value="1">
+                </div>
+                <div class="form-group">
+                    <label>角色颜色：</label>
+                    <select id="role-color">
+                        <option value="blue">蓝色</option>
+                        <option value="green">绿色</option>
+                        <option value="yellow">黄色</option>
+                        <option value="red">红色</option>
+                        <option value="purple">紫色</option>
+                    </select>
+                </div>
+                <button onclick="addRole()">添加角色</button>
+            </div>
+            
+            <div class="role-list">
+                <h3>角色列表</h3>
+                <div id="roles-list"></div>
+            </div>
+        </div>
+
+        <!-- 约束设置 -->
+        <div id="constraints" class="tab-content">
+            <h2>约束设置</h2>
+            
+            <div class="form-section">
+                <h3>请假设置</h3>
+                <div class="form-group">
+                    <label>员工：</label>
+                    <select id="leave-employee">
+                        <option value="">请选择员工</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>请假日期：</label>
+                    <input type="date" id="leave-date">
+                </div>
+                <button onclick="addLeaveConstraint()">添加请假</button>
+            </div>
+
+            <div class="form-section">
+                <h3>冲突设置</h3>
+                <div class="form-group">
+                    <label>员工A：</label>
+                    <select id="conflict-employee-a">
+                        <option value="">请选择员工</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>员工B：</label>
+                    <select id="conflict-employee-b">
+                        <option value="">请选择员工</option>
+                    </select>
+                </div>
+                <button onclick="addConflictConstraint()">添加冲突约束</button>
+            </div>
+
+            <div class="constraints-list">
+                <h3>约束列表</h3>
+                <div id="constraints-list"></div>
+            </div>
+        </div>
+
+        <!-- 生成排班 -->
+        <div id="schedule" class="tab-content">
+            <h2>生成排班</h2>
+            
+            <div class="form-section">
+                <h3>排班设置</h3>
+                <div class="form-group">
+                    <label>排班类型：</label>
+                    <select id="schedule-type">
+                        <option value="weekly">周排班</option>
+                        <option value="monthly" selected>月排班</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>开始日期：</label>
+                    <input type="date" id="schedule-start-date">
+                </div>
+                <div class="form-group">
+                    <label>排班名称：</label>
+                    <input type="text" id="schedule-name" placeholder="可选，留空将自动生成">
+                </div>
+                <div class="form-group">
+                    <label>操作人：</label>
+                    <input type="text" id="operator-name" placeholder="请输入操作人姓名">
+                </div>
+                <button onclick="generateSchedule()">生成排班表</button>
+            </div>
+
+            <div class="schedule-result" id="schedule-result">
+                <h3>排班结果</h3>
+                <div id="schedule-table"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
